@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>म्याग्दी सहकारी - ऋण किस्ता क्यालकुलेटर</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #222;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.10);
+      overflow: hidden;
+    }
+
+    .top-bar {
+      background: #1D9E75;
+      color: #fff;
+      text-align: center;
+      padding: 28px 20px 20px;
+    }
+
+    .top-bar .logo {
+      width: 64px; height: 64px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 12px;
+      font-size: 30px;
+    }
+
+    .top-bar h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+    .top-bar p { font-size: 14px; opacity: 0.85; }
+
+    .body { padding: 24px; }
+
+    .loan-tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+    }
+
+    .tab {
+      flex: 1; min-width: 100px;
+      padding: 9px 6px;
+      border: 1.5px solid #ddd;
+      border-radius: 10px;
+      background: #f9f9f9;
+      cursor: pointer;
+      font-size: 13px;
+      text-align: center;
+      color: #555;
+      transition: all 0.15s;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+    }
+
+    .tab.active {
+      background: #1D9E75;
+      color: #fff;
+      border-color: #1D9E75;
+      font-weight: 500;
+    }
+
+    .tab:hover:not(.active) { background: #e8f5e9; border-color: #1D9E75; color: #1D9E75; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+
+    .field label {
+      font-size: 13px; color: #555; font-weight: 500;
+    }
+
+    .field input, .field select {
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 14px;
+      background: #fafafa;
+      color: #222;
+      width: 100%;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .field input:focus, .field select:focus { border-color: #1D9E75; background: #fff; }
+
+    .slider-row { display: flex; align-items: center; gap: 10px; }
+
+    .slider-row input[type=range] {
+      flex: 1;
+      accent-color: #1D9E75;
+      height: 4px;
+    }
+
+    .slider-val {
+      font-size: 13px; font-weight: 500;
+      min-width: 56px; text-align: right;
+      color: #1D9E75;
+    }
+
+    .calc-btn {
+      width: 100%;
+      padding: 14px;
+      background: #1D9E75;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      letter-spacing: 0.5px;
+      transition: background 0.15s;
+    }
+
+    .calc-btn:hover { background: #0F6E56; }
+
+    .results { margin-top: 24px; display: none; }
+    .results.show { display: block; }
+
+    .result-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .r-card {
+      background: #f4fdf9;
+      border: 1.5px solid #b2dfcf;
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .r-label { font-size: 12px; color: #555; margin-bottom: 6px; }
+
+    .r-val {
+      font-size: 16px; font-weight: 600; color: #222;
+    }
+
+    .r-val.green { color: #0F6E56; font-size: 18px; }
+
+    .section-title {
+      font-size: 14px; font-weight: 600;
+      color: #333; margin: 20px 0 10px;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    .divider {
+      border: none; border-top: 1.5px solid #eee; margin: 20px 0;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%; border-collapse: collapse;
+      font-size: 13px;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+    }
+
+    th {
+      background: #1D9E75; color: #fff;
+      padding: 9px 10px; text-align: left;
+      font-weight: 500;
+    }
+
+    th:first-child { border-radius: 8px 0 0 0; }
+    th:last-child { border-radius: 0 8px 0 0; }
+
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f0f0f0;
+      color: #333;
+    }
+
+    tr:nth-child(even) td { background: #f9fdf9; }
+    tr:last-child td { border-bottom: none; }
+
+    .note {
+      font-size: 12px; color: #888;
+      text-align: center; margin-top: 16px;
+      line-height: 1.6;
+    }
+
+    .footer {
+      background: #1D9E75;
+      color: #fff;
+      text-align: center;
+      padding: 16px;
+      font-size: 13px;
+      margin-top: 8px;
+      opacity: 0.95;
+    }
+
+    .footer a { color: #fff; text-decoration: underline; }
+
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .result-cards { grid-template-columns: 1fr; }
+      .tab { min-width: 80px; font-size: 12px; }
+      .body { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="top-bar">
+    <div class="logo">🏦</div>
+    <h1>म्याग्दी सहकारी संस्था</h1>
+    <p>ऋण किस्ता (EMI) क्यालकुलेटर</p>
+  </div>
+
+  <div class="body">
+
+    <div class="loan-tabs">
+      <div class="tab active" onclick="setLoan(this,500000,5000000,12,8)">🏠 घर कर्जा</div>
+      <div class="tab" onclick="setLoan(this,50000,1000000,36,10)">🌾 कृषि कर्जा</div>
+      <div class="tab" onclick="setLoan(this,100000,3000000,24,12)">💼 व्यापार कर्जा</div>
+      <div class="tab" onclick="setLoan(this,25000,500000,12,14)">👤 व्यक्तिगत कर्जा</div>
+      <div class="tab" onclick="setLoan(this,50000,1000000,36,9)">📚 शिक्षा कर्जा</div>
+      <div class="tab" onclick="setLoan(this,200000,2000000,24,11)">🚗 सवारी कर्जा</div>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>ऋण रकम (रु.)</label>
+        <input type="number" id="amount" value="500000" min="10000" step="10000" oninput="syncSlider('amount','amountSlider')">
+        <div class="slider-row">
+          <input type="range" id="amountSlider" min="10000" max="5000000" step="10000" value="500000" oninput="syncInput('amountSlider','amount')">
+          <span class="slider-val" id="amountLbl">५ लाख</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>वार्षिक ब्याजदर (%)</label>
+        <input type="number" id="rate" value="12" min="1" max="30" step="0.5" oninput="syncSlider('rate','rateSlider')">
+        <div class="slider-row">
+          <input type="range" id="rateSlider" min="1" max="30" step="0.5" value="12" oninput="syncInput('rateSlider','rate')">
+          <span class="slider-val" id="rateLbl">१२%</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>ऋण अवधि (महिना)</label>
+        <input type="number" id="tenure" value="12" min="1" max="360" step="1" oninput="syncSlider('tenure','tenureSlider')">
+        <div class="slider-row">
+          <input type="range" id="tenureSlider" min="1" max="360" step="1" value="12" oninput="syncInput('tenureSlider','tenure')">
+          <span class="slider-val" id="tenureLbl">१२ म.</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>सुरु महिना (नेपाली)</label>
+        <select id="startMonth">
+          <option value="0">बैशाख</option>
+          <option value="1">जेठ</option>
+          <option value="2">असार</option>
+          <option value="3">साउन</option>
+          <option value="4">भदौ</option>
+          <option value="5">असोज</option>
+          <option value="6">कार्तिक</option>
+          <option value="7">मंसिर</option>
+          <option value="8">पुस</option>
+          <option value="9">माघ</option>
+          <option value="10">फागुन</option>
+          <option value="11">चैत</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">📊 किस्ता हिसाब गर्नुहोस्</button>
+
+    <div class="results" id="results">
+      <hr class="divider">
+      <div class="result-cards">
+        <div class="r-card">
+          <div class="r-label">मासिक किस्ता</div>
+          <div class="r-val green" id="emi">—</div>
+        </div>
+        <div class="r-card">
+          <div class="r-label">जम्मा ब्याज</div>
+          <div class="r-val" id="totalInterest">—</div>
+        </div>
+        <div class="r-card">
+          <div class="r-label">जम्मा भुक्तानी</div>
+          <div class="r-val" id="totalPayment">—</div>
+        </div>
+      </div>
+
+      <div class="section-title">📅 मासिक भुक्तानी तालिका</div>
+      <div class="table-wrap">
+        <table id="amortTable">
+          <thead>
+            <tr>
+              <th>क्र.सं.</th>
+              <th>महिना</th>
+              <th>किस्ता (रु.)</th>
+              <th>साँवा</th>
+              <th>ब्याज</th>
+              <th>बाँकी</th>
+            </tr>
+          </thead>
+          <tbody id="amortBody"></tbody>
+        </table>
+      </div>
+      <p class="note">* यो अनुमानित हिसाब हो। वास्तविक रकम फरक हुन सक्छ।<br>थप जानकारीका लागि म्याग्दी सहकारीमा सम्पर्क गर्नुहोस्।</p>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    म्याग्दी सहकारी संस्था &mdash; सदस्यहरूको सेवामा सधैं तत्पर
+  </div>
+</div>
+
+<script>
+  const nepMonths = ["बैशाख","जेठ","असार","साउन","भदौ","असोज","कार्तिक","मंसिर","पुस","माघ","फागुन","चैत"];
+  const nepDigits = ['०','१','२','३','४','५','६','७','८','९'];
+
+  function toNep(n) {
+    return String(Math.round(n)).replace(/[0-9]/g, d => nepDigits[+d]);
+  }
+  function toNepComma(n) {
+    return Math.round(n).toLocaleString('en-IN').replace(/[0-9]/g, d => nepDigits[+d]);
+  }
+  function fmt(n) { return 'रु. ' + toNepComma(n); }
+  function fmtShort(n) {
+    if(n>=10000000) return toNep(+(n/10000000).toFixed(1)) + ' करोड';
+    if(n>=100000) return toNep(+(n/100000).toFixed(1)) + ' लाख';
+    if(n>=1000) return toNep(+(n/1000).toFixed(0)) + ' हजार';
+    return toNep(n);
+  }
+
+  function syncInput(sliderId, inputId) {
+    document.getElementById(inputId).value = document.getElementById(sliderId).value;
+    updateLabels();
+  }
+  function syncSlider(inputId, sliderId) {
+    document.getElementById(sliderId).value = document.getElementById(inputId).value;
+    updateLabels();
+  }
+  function updateLabels() {
+    document.getElementById('amountLbl').textContent = fmtShort(+document.getElementById('amount').value);
+    document.getElementById('rateLbl').textContent = toNep(+document.getElementById('rate').value) + '%';
+    document.getElementById('tenureLbl').textContent = toNep(+document.getElementById('tenure').value) + ' म.';
+  }
+
+  function setLoan(el, minA, maxA, tenure, rate) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    const mid = Math.round((minA + maxA) / 2 / 10000) * 10000;
+    document.getElementById('amount').value = mid;
+    document.getElementById('amountSlider').min = minA;
+    document.getElementById('amountSlider').max = maxA;
+    document.getElementById('amountSlider').value = mid;
+    document.getElementById('rate').value = rate;
+    document.getElementById('rateSlider').value = rate;
+    document.getElementById('tenure').value = tenure;
+    document.getElementById('tenureSlider').value = tenure;
+    updateLabels();
+    document.getElementById('results').classList.remove('show');
+  }
+
+  function getNepaliYear() {
+    const now = new Date();
+    return now.getMonth() >= 3 ? now.getFullYear() + 56 : now.getFullYear() + 55;
+  }
+
+  function calculate() {
+    const P = +document.getElementById('amount').value;
+    const r = (+document.getElementById('rate').value) / 12 / 100;
+    const n = +document.getElementById('tenure').value;
+    const startIdx = +document.getElementById('startMonth').value;
+
+    const emi = r === 0 ? P/n : P * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1);
+    const totalPayment = emi * n;
+    const totalInterest = totalPayment - P;
+
+    document.getElementById('emi').textContent = fmt(emi);
+    document.getElementById('totalInterest').textContent = fmt(totalInterest);
+    document.getElementById('totalPayment').textContent = fmt(totalPayment);
+
+    let balance = P;
+    const tbody = document.getElementById('amortBody');
+    tbody.innerHTML = '';
+    const baseYear = getNepaliYear();
+
+    for(let i = 1; i <= n; i++) {
+      const interest = balance * r;
+      const principal = emi - interest;
+      balance = Math.max(0, balance - principal);
+      const mIdx = (startIdx + i - 1) % 12;
+      const yr = toNep(baseYear + Math.floor((startIdx + i - 1) / 12));
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${toNep(i)}</td><td>${nepMonths[mIdx]} ${yr}</td><td>${toNepComma(emi)}</td><td>${toNepComma(principal)}</td><td>${toNepComma(interest)}</td><td>${toNepComma(balance)}</td>`;
+      tbody.appendChild(tr);
+    }
+    document.getElementById('results').classList.add('show');
+  }
+
+  updateLabels();
+</script>
+</body>
+</html>
